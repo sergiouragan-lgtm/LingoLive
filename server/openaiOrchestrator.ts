@@ -70,6 +70,6 @@ Responda de forma curta, clara e educativa.
     return completion.choices[0].message.content;
   } catch (error: any) {
     console.error("OpenAI Orquestrador Simplificado falhou:", error.message);
-    return `[Modo de Demonstração - ChatGPT 4] Olá! No momento estamos operando em modo de demonstração. Se você configurar a sua OPENAI_API_KEY no painel de administração, poderei responder usando o modelo GPT-4o original da OpenAI. Sua mensagem foi: "${message}"`;
+    throw new Error("AI_TUTOR_UNAVAILABLE");
   }
 };
