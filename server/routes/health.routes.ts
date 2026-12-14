@@ -40,15 +40,16 @@ const router = Router();
  *                           type: string
  */
 router.get("/public", (req, res) => {
-  // Simple health check - doesn't depend on any async operations or external services
-  // This ensures the endpoint always responds within 1 second
+  // Liveness only. Dependency probes run separately on /internal.
+  res.set("Cache-Control", "no-store");
   res.status(200).json({
     status: "healthy",
     timestamp: new Date().toISOString(),
     version: "1.0",
+    revision: process.env.K_REVISION,
     services: {
-      firestore: { status: "healthy" },
-      gemini: { status: "healthy" }
+      firestore: { status: "unchecked" },
+      gemini: { status: "unchecked" }
     }
   });
 });

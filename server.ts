@@ -14,7 +14,6 @@ process.on("uncaughtException", (err: any) => {
 
 import express from "express";
 import http from "http";
-import { createServer as createViteServer } from "vite";
 import rateLimit from "express-rate-limit";
 import cors from "cors";
 import swaggerUi from "swagger-ui-express";
@@ -883,7 +882,7 @@ async function startServer() {
     const distPath = path.join(process.cwd(), 'dist');
     console.log(`[Server] Serving static files from: ${distPath}, NODE_ENV: ${process.env.NODE_ENV}`);
     app.use(express.static(distPath));
-    app.get('*', (req, res) => {
+    app.get('/{*splat}', (req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
@@ -894,6 +893,7 @@ async function startServer() {
 }
 
 async function createServerVite() {
+  const { createServer: createViteServer } = await import("vite");
   return await createViteServer({
     server: { middlewareMode: true },
     appType: "spa",
