@@ -11,7 +11,7 @@ export class OpenAIProvider implements IProvider {
   constructor() {
     const apiKey = AI_CONFIG.providers.openai.apiKey;
     if (apiKey) {
-      this.openai = new OpenAI({ apiKey, dangerouslyAllowBrowser: true });
+      this.openai = new OpenAI({ apiKey });
     }
   }
 
