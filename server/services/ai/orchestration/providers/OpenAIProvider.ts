@@ -11,7 +11,7 @@ export class OpenAIProvider implements IProvider {
   constructor() {
     const apiKey = AI_CONFIG.providers.openai.apiKey;
     if (apiKey) {
-      this.openai = new OpenAI({ apiKey, dangerouslyAllowBrowser: true });
+      this.openai = new OpenAI({ apiKey });
     }
   }
 
@@ -32,6 +32,37 @@ export class OpenAIProvider implements IProvider {
     }
 
     try {
+      // Explicit server-side opt-in: never upgrade routine or JSON requests.
+      if (process.env.LINGOLIVE_ASTRA_PILOT === "true" &&
+          model === "gpt-4o" && options?.responseFormat !== "json" &&
+          prompt.length <= 16000 && (options?.systemInstruction?.length || 0) <= 4000) {
+        const result = await this.openai.responses.create({
+          model: "gpt-6.3-astra",
+          input: prompt,
+          instructions: options?.systemInstruction,
+          reasoning: { effort: "low" },
+          max_output_tokens: Math.min(maxTokens, 1000),
+          store: false,
+        });
+        if (result.status !== "completed" || !result.output_text?.trim() || !result.usage) {
+          throw new Error("Astra pilot returned an incomplete response");
+        }
+        const promptTokens = result.usage.input_tokens;
+        const completionTokens = result.usage.output_tokens;
+        return {
+          text: result.output_text,
+          usage: {
+            promptTokens,
+            completionTokens,
+            totalTokens: result.usage.total_tokens,
+            estimatedCostUsd: (promptTokens * 8 + completionTokens * 40) / 1000000,
+          },
+          latencyMs: Date.now() - start,
+          providerName: this.providerName,
+          modelName: "gpt-6.3-astra",
+        };
+      }
+
       const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [];
       
       if (options?.systemInstruction) {
