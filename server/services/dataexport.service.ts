@@ -48,11 +48,9 @@ export interface ExportedData {
 
 class DataExportService {
   private db: Firestore;
-  private bucket: any;
 
   constructor() {
     this.db = getFirestore();
-    this.bucket = getStorage().bucket();
   }
 
   public async requestExport(
@@ -130,7 +128,7 @@ class DataExportService {
 
       // Upload to storage
       const filePath = `exports/${request.userId}/${fileName}`;
-      const file = this.bucket.file(filePath);
+      const file = getStorage().bucket(process.env.FIREBASE_STORAGE_BUCKET).file(filePath);
 
       await file.save(fileContent, {
         contentType: request.format === 'json' ? 'application/json' : 'text/csv',
