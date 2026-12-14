@@ -3,9 +3,7 @@ import { ai, generateContentWithRetry } from "../config/gemini";
 import { Type } from "@google/genai";
 import { requireAuth } from "../middleware/requireAuth";
 import { safeGetDoc, safeSetDoc, safeQueryDocs, localMemoryDb } from "../services/firestoreSafe.service";
-import { OpenAI } from "openai";
-import fs from "fs";
-import path from "path";
+import { OpenAI, toFile } from "openai";
 
 const router = Router();
 
@@ -33,19 +31,12 @@ router.post("/transcribe", requireAuth, async (req: any, res) => {
     if (openaiClient) {
       try {
         const buffer = Buffer.from(cleanBase64, 'base64');
-        const tempDir = path.join(process.cwd(), 'tmp');
-        if (!fs.existsSync(tempDir)) {
-          fs.mkdirSync(tempDir, { recursive: true });
-        }
-        
         let ext = 'webm';
         if (mimeType && mimeType.includes('wav')) ext = 'wav';
         else if (mimeType && mimeType.includes('mp3')) ext = 'mp3';
         else if (mimeType && mimeType.includes('m4a')) ext = 'm4a';
         else if (mimeType && mimeType.includes('ogg')) ext = 'ogg';
-        
-        const tempFilePath = path.join(tempDir, `recording_${Date.now()}_transcribe.${ext}`);
-        fs.writeFileSync(tempFilePath, buffer);
+        const audioFile = await toFile(buffer, `recording.${ext}`);
 
         // Map language name to ISO code for Whisper prompt tip
         let langIso = "en";
@@ -57,18 +48,14 @@ router.post("/transcribe", requireAuth, async (req: any, res) => {
         else if (langLower.includes("chin") || langLower === "zh") langIso = "zh";
 
         const transcriptionResponse = await openaiClient.audio.transcriptions.create({
-          file: fs.createReadStream(tempFilePath),
+          file: audioFile,
           model: "whisper-1",
           language: langIso
         });
 
-        // Delete temp file asynchronously
-        fs.unlink(tempFilePath, (err) => {
-          if (err) console.error("[Whisper Transcribe API] Erro ao apagar ficheiro temporário:", err);
-        });
 
         if (transcriptionResponse && transcriptionResponse.text) {
-          console.log(`[Whisper Transcribe API] Transcrito com sucesso: "${transcriptionResponse.text}"`);
+          console.log('[Whisper Transcribe API] Transcription succeeded.');
           return res.json({ text: transcriptionResponse.text });
         }
       } catch (whisperErr) {
@@ -94,7 +81,7 @@ router.post("/transcribe", requireAuth, async (req: any, res) => {
     });
 
     const text = response.text?.trim() || "";
-    console.log(`[Gemini Fallback Transcribe] Transcrito com sucesso: "${text}"`);
+    console.log('[Gemini Fallback Transcribe] Transcription succeeded.');
     return res.json({ text });
 
   } catch (err: any) {
@@ -120,19 +107,12 @@ router.post("/evaluate", requireAuth, async (req: any, res) => {
       try {
         const cleanBase64 = audioBase64.includes(",") ? audioBase64.split(",")[1] : audioBase64;
         const buffer = Buffer.from(cleanBase64, 'base64');
-        const tempDir = path.join(process.cwd(), 'tmp');
-        if (!fs.existsSync(tempDir)) {
-          fs.mkdirSync(tempDir, { recursive: true });
-        }
-        
         let ext = 'webm';
         if (mimeType && mimeType.includes('wav')) ext = 'wav';
         else if (mimeType && mimeType.includes('mp3')) ext = 'mp3';
         else if (mimeType && mimeType.includes('m4a')) ext = 'm4a';
         else if (mimeType && mimeType.includes('ogg')) ext = 'ogg';
-        
-        const tempFilePath = path.join(tempDir, `recording_${Date.now()}_eval.${ext}`);
-        fs.writeFileSync(tempFilePath, buffer);
+        const audioFile = await toFile(buffer, `recording.${ext}`);
 
         // Map language name to ISO code for Whisper prompt tip
         let langIso = "en";
@@ -144,18 +124,14 @@ router.post("/evaluate", requireAuth, async (req: any, res) => {
         else if (langLower.includes("chin") || langLower === "zh") langIso = "zh";
 
         const transcriptionResponse = await openaiClient.audio.transcriptions.create({
-          file: fs.createReadStream(tempFilePath),
+          file: audioFile,
           model: "whisper-1",
           language: langIso
         });
 
         whisperTranscription = transcriptionResponse.text;
-        console.log(`[Whisper API] Transcrito com sucesso: "${whisperTranscription}"`);
+        console.log('[Whisper API] Transcription succeeded.');
 
-        // Delete temp file asynchronously
-        fs.unlink(tempFilePath, (err) => {
-          if (err) console.error("[Whisper API] Erro ao apagar ficheiro temporário:", err);
-        });
       } catch (whisperErr) {
         console.warn("[Whisper API] Falha na transcrição por Whisper, caindo de volta para análise Gemini nativa:", whisperErr);
       }
@@ -214,12 +190,12 @@ router.post("/evaluate", requireAuth, async (req: any, res) => {
       const cleanBase64 = audioBase64.includes(",") ? audioBase64.split(",")[1] : audioBase64;
 
       if (whisperTranscription) {
-        // We have Whisper transcription, call Gemini with text only for ultra fast performance
+        // Use the actual recording as acoustic evidence alongside the transcript
         response = await generateContentWithRetry({
           model: "gemini-3.6-flash",
-          contents: userPrompt,
+          contents: [{ inlineData: { mimeType: mimeType || "audio/webm", data: cleanBase64 } }, userPrompt],
           config: {
-            systemInstruction: `Você é o Avaliador de Pronúncia Empresarial Senior e Especialista Fonético da LingoLIVE IA. Analise áudios transcrevidos por Whisper e gere relatórios científicos fonéticos e precisos em formato JSON.`,
+            systemInstruction: `Você é o Avaliador de Pronúncia Empresarial Senior e Especialista Fonético da LingoLIVE IA. Analise o áudio original; use a transcrição apenas como apoio. As pontuações e métricas são estimativas pedagógicas, não medições clínicas ou instrumentais. Não invente evidência acústica. Responda em JSON.`,
             responseMimeType: "application/json",
             responseSchema: {
               type: Type.OBJECT,
@@ -275,7 +251,7 @@ router.post("/evaluate", requireAuth, async (req: any, res) => {
             userPrompt
           ],
           config: {
-            systemInstruction: `Você é o Avaliador de Pronúncia Empresarial Senior e Especialista Fonético da LingoLIVE IA. Analise áudios e gere relatórios científicos fonéticos e precisos em formato JSON.`,
+            systemInstruction: `Você é o Avaliador de Pronúncia Empresarial Senior e Especialista Fonético da LingoLIVE IA. Analise o áudio original. As pontuações e métricas são estimativas pedagógicas, não medições instrumentais. Responda em JSON.`,
             responseMimeType: "application/json",
             responseSchema: {
               type: Type.OBJECT,
@@ -335,6 +311,7 @@ router.post("/evaluate", requireAuth, async (req: any, res) => {
     }
 
     // Append standard operational keys
+    evaluationResult.assessmentMethod = "audio-assisted-ai-estimate";
     evaluationResult.id = `eval_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     evaluationResult.userId = userId;
     evaluationResult.targetText = targetText;
