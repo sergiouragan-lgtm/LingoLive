@@ -67,7 +67,7 @@ jobs:
         continue-on-error: true
 
   build:
-    name: Build Docker Image
+    name: Build and publish Docker image
     needs: test
     runs-on: ubuntu-latest
     if: github.event_name == 'push'
@@ -88,6 +88,9 @@ jobs:
 
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v1
+
+      - name: Verificar faturação do Google Cloud
+        run: bash scripts/check-cloud-billing.sh "${{ env.PROJECT_ID }}"
 
       - name: Configure Docker for Artifact Registry
         run: |

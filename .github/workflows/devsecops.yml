@@ -200,6 +200,9 @@ jobs:
       - name: Setup Google Cloud SDK
         uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2
 
+      - name: Verificar faturação do Google Cloud
+        run: bash scripts/check-cloud-billing.sh "lingolive-ia-f5778"
+
       - name: Configurar autenticação Docker para o Artifact Registry
         run: gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
 
