@@ -134,35 +134,27 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Verificar se existe projeto Flutter inicializado
-        id: check_flutter
-        run: |
-          if [ -f "flutter/pubspec.yaml" ] || [ -f "pubspec.yaml" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Nenhum pubspec.yaml encontrado — projeto Flutter ainda não foi inicializado. Fase de build mobile ignorada."
-          fi
-
       - name: Setup Java 17
-        if: steps.check_flutter.outputs.exists == 'true'
         uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: "temurin"
           java-version: "17"
 
       - name: Setup Flutter SDK
-        if: steps.check_flutter.outputs.exists == 'true'
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: "stable"
 
       - name: Resolver dependências e build do APK
-        if: steps.check_flutter.outputs.exists == 'true'
-        working-directory: ${{ hashFiles('flutter/pubspec.yaml') != '' && 'flutter' || '.' }}
-        run: |
-          flutter pub get
-          flutter build apk --release
+        working-directory: mobile_app
+        run: bash build-android.sh
+
+      - name: Guardar APK de teste
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: android-test
+          path: mobile_app/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
 
   # ==========================================================================
   # FASE 4 — Secure Cloud Release & Traffic Routing (Canary Deploy)

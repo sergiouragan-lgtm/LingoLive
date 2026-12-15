@@ -136,7 +136,7 @@ jobs:
 
       - name: Run Vulnerability Scanning
         run: |
-          gcloud container images scan ${{ env.REGISTRY }}/${{ env.PROJECT_ID }}/images/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          gcloud artifacts docker images scan --remote ${{ env.REGISTRY }}/${{ env.PROJECT_ID }}/images/${{ env.IMAGE_NAME }}:${{ github.sha }}
 
   deploy-staging:
     name: Deploy to Staging
@@ -191,6 +191,7 @@ jobs:
             }
 
   deploy-production:
+    concurrency: lingolive-api-production
     name: Deploy to Production
     needs: [test, build, security-scan]
     runs-on: ubuntu-latest
@@ -205,6 +206,10 @@ jobs:
       id-token: write
 
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v1
         with:
@@ -213,56 +218,10 @@ jobs:
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v1
 
-      - name: Deploy to Cloud Run (Canary - 5%)
-        run: |
-          gcloud run deploy ${{ env.SERVICE_NAME }} \
-            --image=${{ env.REGISTRY }}/${{ env.PROJECT_ID }}/images/${{ env.IMAGE_NAME }}:${{ github.sha }} \
-            --platform=managed \
-            --region=us-central1 \
-            --allow-unauthenticated \
-            --memory=2Gi \
-            --cpu=2 \
-            --timeout=900 \
-            --max-instances=50 \
-            --min-instances=5 \
-            --set-env-vars=NODE_ENV=production,LOG_LEVEL=info \
-            --traffic=LATEST=5,CURRENT=95
-
-      - name: Wait for canary health
-        run: |
-          echo "⏳ Monitoring canary deployment for 5 minutes..."
-          sleep 300
-
-      - name: Promote to production (25%)
-        run: |
-          gcloud run update-traffic ${{ env.SERVICE_NAME }} \
-            --platform=managed \
-            --region=us-central1 \
-            --to-revisions=LATEST=25,CURRENT=75
-
-      - name: Wait and promote further (50%)
-        run: |
-          sleep 300
-          gcloud run update-traffic ${{ env.SERVICE_NAME }} \
-            --platform=managed \
-            --region=us-central1 \
-            --to-revisions=LATEST=50,CURRENT=50
-
-      - name: Final promotion (100%)
-        run: |
-          sleep 300
-          gcloud run update-traffic ${{ env.SERVICE_NAME }} \
-            --platform=managed \
-            --region=us-central1 \
-            --to-revisions=LATEST=100
-
-      - name: Verify production deployment
-        run: |
-          echo "🚀 Production deployment complete"
-          gcloud run describe ${{ env.SERVICE_NAME }} \
-            --platform=managed \
-            --region=us-central1 \
-            --format='value(status.url)'
+      - name: Testar e promover a API em etapas de 5%, 25%, 50% e 100%
+        env:
+          IMAGE: ${{ env.REGISTRY }}/${{ env.PROJECT_ID }}/images/${{ env.IMAGE_NAME }}:${{ github.sha }}
+        run: bash scripts/deploy-canary.sh lingolive-api
 
       - name: Notify Slack (Production)
         uses: slackapi/slack-github-action@v1.24.0
@@ -282,21 +241,3 @@ jobs:
                 }
               ]
             }
-
-  notify-success:
-    name: Notify on Success
-    needs: [test, build]
-    runs-on: ubuntu-latest
-    if: always() && success()
-
-    steps:
-      - name: Send success notification
-        uses: actions/github-script@v7
-        with:
-          script: |
-            github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: '✅ All checks passed! Ready for deployment.'
-            })

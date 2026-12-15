@@ -9,6 +9,13 @@ import 'theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  const config = DefaultFirebaseOptions.currentPlatform;
+  if (config.apiKey.isEmpty || config.appId.isEmpty || config.messagingSenderId.isEmpty) {
+    runApp(const MaterialApp(home: Scaffold(body: Center(
+      child: Text("Configuração Firebase em falta nesta compilação."),
+    ))));
+    return;
+  }
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const LingoLiveApp());
 }

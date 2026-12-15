@@ -1,6 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
-service=lingolive-server
+service=${1:-lingolive-server}
+options=()
+steps=(10)
+delay=1200
+case "$service" in
+  lingolive-api)
+    steps=(5 25 50)
+    delay=300
+    options=(--memory=2Gi --cpu=2 --timeout=900 --max-instances=50 --min-instances=5
+      --update-env-vars=NODE_ENV=production,LOG_LEVEL=info)
+    ;;
+  lingolive-server) ;;
+  *) exit 2 ;;
+esac
 flags=(--region us-central1 --project lingolive-ia-f5778 --quiet)
 
 describe() {
@@ -18,7 +31,7 @@ stable=$(describe | jq -er '[.status.traffic[] | select(.percent == 100)] |
   exit 1
 }
 
-gcloud run deploy "$service" "${flags[@]}" --image "${IMAGE:?}" --tag canary --no-traffic
+gcloud run deploy "$service" "${flags[@]}" "${options[@]}" --image "${IMAGE:?}" --tag canary --no-traffic
 state=$(describe)
 candidate=$(jq -er '.status.latestReadyRevisionName | strings | select(length > 0)' <<< "$state")
 [[ "$candidate" != "$stable" ]]
@@ -45,8 +58,10 @@ rollback() {
 probe
 trap rollback EXIT
 trap 'exit 1' INT TERM
-traffic "$stable=90,$candidate=10"
-sleep 1200
-probe
+for percent in "${steps[@]}"; do
+  traffic "$stable=$((100-percent)),$candidate=$percent"
+  sleep "$delay"
+  probe
+done
 traffic "$candidate=100"
 trap - EXIT INT TERM
