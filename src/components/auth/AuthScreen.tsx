@@ -819,7 +819,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ setView }) => {
   })();
 
   return (
-    <div className="min-h-screen md:h-screen bg-slate-950 md:grid md:grid-cols-12 overflow-hidden selection:bg-indigo-500 selection:text-white" id="auth-screen">
+    <div className="min-h-screen md:h-screen bg-slate-950 md:grid md:grid-cols-12 overflow-hidden selection:bg-indigo-500 selection:text-white" role="main" id="auth-screen">
       
       {/* LEFT COLUMN: Institutional Copy (Real-Time AI Voice Conversations) */}
       <div className="hidden md:flex md:col-span-6 lg:col-span-7 bg-gradient-to-br from-[#071329] via-[#0c1c38] to-[#040c1a] text-white p-8 lg:p-12 xl:p-16 flex-col justify-between relative overflow-hidden h-full border-r border-slate-800/60" style={{

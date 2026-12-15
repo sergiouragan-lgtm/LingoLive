@@ -17,7 +17,7 @@ test.describe('Application Loading & Navigation', () => {
 
   test('should have accessible navigation structure', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // Check for common accessibility landmarks
     const mainCount = await page.locator('main').count();
@@ -29,11 +29,11 @@ test.describe('Application Loading & Navigation', () => {
 
   test('should handle page navigation gracefully', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // Navigate to a route
     await page.goto('/?view=dashboard');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // Should not show error page
     const pageContent = await page.content();
@@ -46,7 +46,7 @@ test.describe('Responsive Design & Mobile Support', () => {
   test('should render correctly on desktop', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     const isVisible = await page.locator('body').isVisible();
     expect(isVisible).toBe(true);
@@ -55,7 +55,7 @@ test.describe('Responsive Design & Mobile Support', () => {
   test('should render correctly on tablet', async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     const isVisible = await page.locator('body').isVisible();
     expect(isVisible).toBe(true);
@@ -64,7 +64,7 @@ test.describe('Responsive Design & Mobile Support', () => {
   test('should render correctly on mobile', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     const isVisible = await page.locator('body').isVisible();
     expect(isVisible).toBe(true);
@@ -73,7 +73,7 @@ test.describe('Responsive Design & Mobile Support', () => {
   test('should not have horizontal scrolling on mobile', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // Check for overflow-x
     const bodyElement = await page.locator('body').first();
@@ -108,7 +108,7 @@ test.describe('Performance & Resource Loading', () => {
     });
 
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // Filter out known benign errors
     const criticalErrors = errors.filter(
@@ -124,16 +124,9 @@ test.describe('Performance & Resource Loading', () => {
 
   test('should have images with proper alt attributes', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
-    const imagesWithoutAlt = await page.locator('img:not([alt])').count();
-
-    // Most images should have alt text (some decorative images may not)
-    const totalImages = await page.locator('img').count();
-    const altTextRatio = (totalImages - imagesWithoutAlt) / totalImages;
-
-    // At least 80% of images should have alt text
-    expect(altTextRatio).toBeGreaterThan(0.8);
+    await expect(page.locator('img:not([alt])')).toHaveCount(0);
   });
 });
 
@@ -142,7 +135,7 @@ test.describe('User Interface & Interactions', () => {
     page,
   }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // Find a clickable button
     const buttonCount = await page
@@ -166,7 +159,7 @@ test.describe('User Interface & Interactions', () => {
 
   test('should have proper focus management', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // Tab through interactive elements
     await page.keyboard.press('Tab');
@@ -183,7 +176,7 @@ test.describe('User Interface & Interactions', () => {
 
   test('should support keyboard navigation', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // Check if page responds to keyboard input
     await page.keyboard.press('Escape');
@@ -217,7 +210,7 @@ test.describe('Error Handling & Edge Cases', () => {
     });
 
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // Should still render and not crash
     const isVisible = await page.locator('body').isVisible();
@@ -241,7 +234,7 @@ test.describe('Error Handling & Edge Cases', () => {
     });
 
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // Should still work without localStorage
     const content = await page.content();
@@ -252,7 +245,7 @@ test.describe('Error Handling & Edge Cases', () => {
 test.describe('Accessibility', () => {
   test('should have proper heading hierarchy', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     const h1s = await page.locator('h1').count();
     const h2s = await page.locator('h2').count();
@@ -263,7 +256,7 @@ test.describe('Accessibility', () => {
 
   test('should have proper color contrast', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // Verify text is not the same color as background
     const bodyBgColor = await page.locator('body').evaluate((el) => {
@@ -280,7 +273,7 @@ test.describe('Accessibility', () => {
 
   test('should support keyboard-only navigation', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // Should be able to tab through interactive elements
     let focusedCount = 0;

@@ -455,7 +455,7 @@ const generalLimiter = rateLimit({
   legacyHeaders: false, // Disable `X-RateLimit-*` headers
   skip: (req) => {
     // Skip rate limiting for health checks and static assets
-    return req.path.startsWith('/api/service-health') ||
+    return req.path === '/service-health/public' ||
            req.path.startsWith('/.') ||
            req.path.endsWith('.js') ||
            req.path.endsWith('.css');

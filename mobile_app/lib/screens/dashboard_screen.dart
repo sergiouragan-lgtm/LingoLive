@@ -47,7 +47,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         },
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.vocabulary), label: 'Palavras'),
+          BottomNavigationBarItem(icon: Icon(Icons.menu_book), label: 'Palavras'),
           BottomNavigationBarItem(icon: Icon(Icons.videocam), label: 'Aulas'),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Perfil'),
         ],

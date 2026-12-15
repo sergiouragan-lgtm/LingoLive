@@ -205,7 +205,7 @@ class _VocabularyPracticeScreenState extends State<VocabularyPracticeScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.vocabulary, size: 64, color: Colors.grey[400]),
+              Icon(Icons.menu_book, size: 64, color: Colors.grey[400]),
               const SizedBox(height: 16),
               const Text('Nenhuma palavra nesta categoria'),
             ],

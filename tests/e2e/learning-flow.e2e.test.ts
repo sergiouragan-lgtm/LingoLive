@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Learning Flow', () => {
   test('should display dashboard after loading', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // Wait for page to be interactive
     await page.waitForTimeout(2000);
@@ -15,7 +15,7 @@ test.describe('Learning Flow', () => {
 
   test('should handle language selection', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // Look for buttons or select elements
     const buttons = await page.locator('button');
@@ -35,7 +35,7 @@ test.describe('Learning Flow', () => {
     });
 
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // Allow some time for async operations
     await page.waitForTimeout(2000);

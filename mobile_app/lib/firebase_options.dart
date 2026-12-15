@@ -1,37 +1,16 @@
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 
+/// Supply the Firebase client configuration for the target platform with
+/// --dart-define-from-file. Never embed a service account in the app.
 class DefaultFirebaseOptions {
-  static FirebaseOptions get currentPlatform {
-    return web;
-  }
-
-  static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDxxxxxxxxxxxxxxxxxxxxxxxxxxx',
-    appId: '1:xxxxxxxxxx:android:xxxxxxxxxxxxxxxx',
-    messagingSenderId: 'xxxxxxxxxx',
+  static const currentPlatform = FirebaseOptions(
+    apiKey: String.fromEnvironment('FIREBASE_API_KEY'),
+    appId: String.fromEnvironment('FIREBASE_APP_ID'),
+    messagingSenderId: String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID'),
     projectId: 'lingolive-ia-f5778',
     databaseURL: 'https://lingolive-ia-f5778.firebaseio.com',
-    storageBucket: 'lingolive-ia-f5778.appspot.com',
-  );
-
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyDxxxxxxxxxxxxxxxxxxxxxxxxxxx',
-    appId: '1:xxxxxxxxxx:ios:xxxxxxxxxxxxxxxx',
-    messagingSenderId: 'xxxxxxxxxx',
-    projectId: 'lingolive-ia-f5778',
-    databaseURL: 'https://lingolive-ia-f5778.firebaseio.com',
-    storageBucket: 'lingolive-ia-f5778.appspot.com',
-    iosBundleId: 'com.lingolive.mobile',
-  );
-
-  static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDxxxxxxxxxxxxxxxxxxxxxxxxxxx',
-    appId: '1:xxxxxxxxxx:web:xxxxxxxxxxxxxxxx',
-    messagingSenderId: 'xxxxxxxxxx',
-    projectId: 'lingolive-ia-f5778',
-    databaseURL: 'https://lingolive-ia-f5778.firebaseio.com',
-    storageBucket: 'lingolive-ia-f5778.appspot.com',
+    storageBucket: 'lingolive-ia-f5778.firebasestorage.app',
     authDomain: 'lingolive-ia-f5778.firebaseapp.com',
+    iosBundleId: 'com.lingolive.mobile',
   );
 }

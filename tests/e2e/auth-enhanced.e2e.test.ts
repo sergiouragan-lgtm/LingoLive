@@ -259,7 +259,8 @@ test.describe('Redirect & Navigation', () => {
     await page.waitForLoadState('domcontentloaded');
 
     // Should not actually navigate to /api/admin
-    expect(page.url()).not.toContain('/api/admin');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
+    expect(new URL(page.url()).pathname).toBe('/');
   });
 
   test('should normalize URL paths', async ({ page }) => {

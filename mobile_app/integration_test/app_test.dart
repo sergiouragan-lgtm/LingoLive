@@ -61,7 +61,7 @@ void main() {
 
         // Verify vocabulary screen elements
         expect(find.text('Vocabulário'), findsWidgets);
-        expect(find.byIcon(Icons.vocabulary), findsWidgets);
+        expect(find.byIcon(Icons.menu_book), findsWidgets);
 
         // Verify filter chips exist
         expect(find.text('Todas'), findsWidgets);
