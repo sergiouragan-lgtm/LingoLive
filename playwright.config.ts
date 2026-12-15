@@ -19,15 +19,18 @@ export default defineConfig({
       name: 'chromium',
       use: {
         browserName: 'chromium',
-        executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
         headless: true,
-        launchArgs: ['--disable-dev-shm-usage', '--no-sandbox'],
-      } as any,
+        launchOptions: {
+          executablePath: process.env.CHROMIUM_PATH,
+          args: ['--disable-dev-shm-usage'],
+        },
+      },
     },
   ],
-
-  // Note: Dev server must be running separately (npm run dev)
-  // The dev server takes 30-60s to initialize due to Express + Vite + dependencies
-  // For local testing: run "npm run dev" in another terminal, then "npm run test:e2e"
-  // For CI/CD: consider building a preview artifact instead
+  webServer: {
+    command: 'PORT=5173 NODE_ENV=production node dist/server.cjs',
+    url: 'http://localhost:5173/api/service-health/public',
+    timeout: 60000,
+    reuseExistingServer: false,
+  },
 });

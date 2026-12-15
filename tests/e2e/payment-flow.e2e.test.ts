@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Payment & Subscription Flow', () => {
   test('should display pricing/subscription options', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // Look for pricing or subscription related content
     // The exact selectors depend on your component structure
@@ -15,7 +15,7 @@ test.describe('Payment & Subscription Flow', () => {
 
   test('should handle subscription button clicks gracefully', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // Find subscription-related buttons (plan buttons, checkout buttons, etc.)
     const buttons = await page.locator('button');
@@ -35,7 +35,7 @@ test.describe('Payment & Subscription Flow', () => {
     });
 
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
     await page.waitForTimeout(1500);
 
     // Try to click any available buttons
@@ -59,7 +59,7 @@ test.describe('Payment & Subscription Flow', () => {
 
   test('should maintain session state during interactions', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     const initialContent = await page.content();
     expect(initialContent).toBeTruthy();

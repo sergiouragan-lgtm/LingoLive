@@ -8,20 +8,9 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Security Headers & API Protection', () => {
   test('should enforce security headers on API responses', async ({ page }) => {
-    // Intercept API responses to check headers
-    const headers: Record<string, string> = {};
-
-    page.on('response', (response) => {
-      if (response.url().includes('/api/')) {
-        const headersList = response.headers();
-        Object.entries(headersList).forEach(([key, value]) => {
-          headers[key.toLowerCase()] = value;
-        });
-      }
-    });
-
-    await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    const response = await page.request.get('/api/service-health/public');
+    expect(response.status()).toBe(200);
+    const headers = response.headers();
 
     // Verify security headers are present
     expect(headers['x-content-type-options']).toBe('nosniff');
@@ -176,39 +165,16 @@ test.describe('Input Validation & Error Handling', () => {
 
 test.describe('Rate Limiting & Abuse Prevention', () => {
   test('should track request rate limiting', async ({ page }) => {
-    let rateLimitHeaderFound = false;
-
-    page.on('response', (response) => {
-      if (response.url().includes('/api/')) {
-        const rateLimitLimit = response.headers()['ratelimit-limit'];
-        const rateLimitRemaining = response.headers()['ratelimit-remaining'];
-
-        if (rateLimitLimit || rateLimitRemaining) {
-          rateLimitHeaderFound = true;
-        }
-      }
-    });
-
-    await page.goto('/');
-    await page.waitForLoadState('networkidle');
-
-    // Rate limit headers should be present in API responses
-    expect(rateLimitHeaderFound).toBe(true);
+    const response = await page.request.get('/api/docs.json');
+    expect(response.status()).toBe(200);
+    expect(Number(response.headers()['ratelimit-limit'])).toBeGreaterThan(0);
+    expect(Number(response.headers()['ratelimit-remaining'])).toBeGreaterThanOrEqual(0);
   });
 
-  test('should include X-RateLimit headers in responses', async ({ page }) => {
-    const response = await page.request.get('/api/service-health');
-
-    // Should include rate limit headers
-    const headers = response.headers();
-    const hasRateLimitHeader =
-      !!headers['x-ratelimit-limit'] ||
-      !!headers['x-ratelimit-remaining'] ||
-      !!headers['ratelimit-limit'];
-
+  test('keeps public health probes outside the API rate limit', async ({ page }) => {
+    const response = await page.request.get('/api/service-health/public');
     expect(response.status()).toBe(200);
-    // Rate limit headers should be present
-    expect(hasRateLimitHeader || response.status() === 200).toBe(true);
+    expect(response.headers()['ratelimit-limit']).toBeUndefined();
   });
 });
 

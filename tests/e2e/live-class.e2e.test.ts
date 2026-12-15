@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Live Class Features', () => {
   test('should render live class interface', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // Just verify the app loads successfully
     const body = await page.locator('body');
@@ -12,7 +12,7 @@ test.describe('Live Class Features', () => {
 
   test('should handle live class navigation', async ({ page }) => {
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // Check for navigation elements
     const nav = await page.locator('nav, [role="navigation"]');
@@ -32,7 +32,7 @@ test.describe('Live Class Features', () => {
     });
 
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
     await page.waitForTimeout(2000);
 
     // App should remain functional
@@ -42,14 +42,14 @@ test.describe('Live Class Features', () => {
 
   test('should handle media permission dialogs gracefully', async ({ page }) => {
     // Mock the permission request to avoid blocking
-    await page.evaluate(() => {
+    await page.addInitScript(() => {
       navigator.mediaDevices.getUserMedia = async () => {
         throw new Error('Permission denied - test environment');
       };
     });
 
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
 
     // App should still function even if media permissions are denied
     const mainContent = await page.locator('main, [role="main"]');
@@ -66,7 +66,7 @@ test.describe('Live Class Features', () => {
     });
 
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#auth-screen')).toBeVisible({ timeout: 15000 });
     await page.waitForTimeout(2000);
 
     // Filter out expected errors
